@@ -78,7 +78,7 @@ REINTENTAR_EXCEPCIONES = (
 def _llamar_gemini_con_reintentos(partes_prompt: list) -> str:
   """Llama a la API de Gemini aplicando reintentos exponenciales ante fallos transitorios."""
   response = client.models.generate_content(
-      model="gemini-3.5-flash-lite",
+      model="gemini-3.5-flash-lite", #gemini-3.5-flash-lite
       contents=partes_prompt,
       config=types.GenerateContentConfig(
           system_instruction=SYSTEM_PROMPT,

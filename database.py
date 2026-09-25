@@ -1,4 +1,5 @@
 import sqlite3
+import pandas as pd
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
@@ -140,6 +141,52 @@ def obtener_ultima_sincronizacion() -> str:
   resultado = cursor.fetchone()
   conn.close()
   return resultado["fecha_hora"] if resultado else "Nunca"
+
+
+def obtener_gastos_df() -> pd.DataFrame:
+  """Devuelve todos los gastos en un DataFrame de pandas."""
+  with sqlite3.connect("gastos.db") as conn:
+    df = pd.read_sql_query(
+        "SELECT id, fecha, concepto, descripcion, importe, categoria FROM"
+        " gastos ORDER BY fecha DESC, id DESC",
+        conn,
+    )
+  if not df.empty:
+    df["fecha"] = pd.to_datetime(df["fecha"])
+  return df
+
+
+def actualizar_gastos_desde_df(df_actualizado: pd.DataFrame):
+  """Actualiza la base de datos con los cambios hechos en el data_editor."""
+  with sqlite3.connect("gastos.db") as conn:
+    cursor = conn.cursor()
+    for _, fila in df_actualizado.iterrows():
+      cursor.execute(
+          """
+                UPDATE gastos 
+                SET fecha = ?, concepto = ?, descripcion = ?, importe = ?, categoria = ?
+                WHERE id = ?
+            """,
+          (
+              fila["fecha"].strftime("%Y-%m-%d")
+              if hasattr(fila["fecha"], "strftime")
+              else str(fila["fecha"]),
+              fila["concepto"],
+              fila["descripcion"],
+              float(fila["importe"]),
+              fila["categoria"],
+              int(fila["id"]),
+          ),
+      )
+    conn.commit()
+
+
+def eliminar_gasto_por_id(gasto_id: int):
+  """Elimina un gasto por su ID primario."""
+  with sqlite3.connect("gastos.db") as conn:
+    cursor = conn.cursor()
+    cursor.execute("DELETE FROM gastos WHERE id = ?", (gasto_id,))
+    conn.commit()
 
 
 if __name__ == "__main__":
