@@ -57,8 +57,8 @@ botConsumer.py ──► ai_extractor.py ──► database.py ──► dashboa
 ### 2. Instalación
  
 ```bash
-git clone https://github.com/SteAngel02/GastoBot.git
-cd GastoBot
+git clone https://github.com/SteAngel02/GastoBotPython.git
+cd GastoBotPython
 python -m venv venv
 source venv/bin/activate        # En Windows: venv\Scripts\activate
 pip install -r requirements.txt
